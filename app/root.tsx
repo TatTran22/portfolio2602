@@ -5,9 +5,11 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { DEFAULT_LOCALE } from "~/i18n/config";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -24,8 +26,25 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  let lang: string = DEFAULT_LOCALE;
+  try {
+    const matches = useMatches();
+    const localeMatch = matches.find(
+      (m) => m.data && typeof m.data === "object" && "locale" in m.data
+    );
+    if (
+      localeMatch?.data &&
+      typeof localeMatch.data === "object" &&
+      "locale" in localeMatch.data
+    ) {
+      lang = (localeMatch.data as { locale: string }).locale;
+    }
+  } catch {
+    // useMatches may not be available during error boundaries
+  }
+
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
