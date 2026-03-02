@@ -7,7 +7,7 @@ import {
   ScrollRestoration,
   useMatches,
 } from "react-router";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { Route } from "./+types/root";
 import { DEFAULT_LOCALE } from "~/i18n/config";
@@ -16,6 +16,22 @@ import "./app.css";
 const ThreeBackground = lazy(
   () => import("~/components/ThreeBackground.client")
 );
+
+function ClientThreeBackground() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <ThreeBackground />
+    </Suspense>
+  );
+}
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -63,9 +79,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         >
           SKIP TO CONTENT
         </a>
-        <Suspense fallback={null}>
-          <ThreeBackground />
-        </Suspense>
+        <ClientThreeBackground />
         {children}
         <ScrollRestoration />
         <Scripts />

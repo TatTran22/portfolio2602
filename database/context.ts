@@ -1,17 +1,14 @@
-import { AsyncLocalStorage } from "node:async_hooks";
-
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-http";
 
 import * as schema from "./schema";
 
-export const DatabaseContext = new AsyncLocalStorage<
-  PostgresJsDatabase<typeof schema>
->();
+// For Cloudflare Workers - uses @neondatabase/serverless driver
+const sql = neon(process.env.DATABASE_URL!);
+export const db = drizzle(sql, { schema });
 
+// Compatibility wrapper - returns db instance
+// In Cloudflare Workers, we don't need AsyncLocalStorage
 export function database() {
-  const db = DatabaseContext.getStore();
-  if (!db) {
-    throw new Error("DatabaseContext not set");
-  }
   return db;
 }

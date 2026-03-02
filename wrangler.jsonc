@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio2602",
+  "compatibility_date": "2025-10-08",
+  "main": "./workers/app.ts",
+  "vars": {
+    "NODE_ENV": "production"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true,
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+  // "routes": [
+  //   {
+      // "pattern": "portfolio2602.pages.dev"
+      // "zone_name": "portfolio2602.com"
+    // }
+  // ]
+}

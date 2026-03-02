@@ -30,6 +30,47 @@ function writeColor(arr: Float32Array, idx: number, color: Color) {
   arr[idx * 3 + 2] = color.b;
 }
 
+type SceneSnapshot = {
+  positions: Float32Array;
+  colors: Float32Array;
+  sizes: Float32Array;
+  cameraOffset: [number, number, number];
+  fogDensity: number;
+};
+
+const sceneSnapshotCache = new Map<string, SceneSnapshot>();
+const transitionSnapshotCache = new Map<string, SceneSnapshot>();
+
+function cacheKey(sceneName: string, count: number): string {
+  return `${sceneName}:${count}`;
+}
+
+function transitionKey(
+  fromSceneName: string,
+  toSceneName: string,
+  count: number,
+  blend: number
+): string {
+  return `${fromSceneName}:${toSceneName}:${count}:${blend.toFixed(3)}`;
+}
+
+function getSceneSnapshot(scene: SceneState, particleCount: number): SceneSnapshot {
+  const key = cacheKey(scene.name, particleCount);
+  const cached = sceneSnapshotCache.get(key);
+  if (cached) return cached;
+
+  const snapshot: SceneSnapshot = {
+    positions: scene.generatePositions(particleCount),
+    colors: scene.generateColors(particleCount),
+    sizes: scene.generateSizes(particleCount),
+    cameraOffset: scene.cameraOffset,
+    fogDensity: scene.fogDensity,
+  };
+
+  sceneSnapshotCache.set(key, snapshot);
+  return snapshot;
+}
+
 // === Scene Definitions ===
 
 const heroScene: SceneState = {
@@ -78,9 +119,9 @@ const aboutScene: SceneState = {
     for (let i = 0; i < count; i++) {
       const gx = (i % gridSize) - gridSize / 2;
       const gy = Math.floor(i / gridSize) - gridSize / 2;
-      positions[i * 3] = gx * spacing + (Math.random() - 0.5) * 0.5;
-      positions[i * 3 + 1] = gy * spacing + (Math.random() - 0.5) * 0.5;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 2;
+      positions[i * 3] = gx * spacing + (Math.random() - 0.5) * 0.25;
+      positions[i * 3 + 1] = gy * spacing + (Math.random() - 0.5) * 0.25;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 1.2;
     }
     return positions;
   },
@@ -193,9 +234,9 @@ const experienceScene: SceneState = {
     for (let i = 0; i < count; i++) {
       const t = i / count;
       const point = curve.getPointAt(t);
-      positions[i * 3] = point.x + (Math.random() - 0.5) * 1.5;
-      positions[i * 3 + 1] = point.y + (Math.random() - 0.5) * 1.5;
-      positions[i * 3 + 2] = point.z + (Math.random() - 0.5) * 1.5;
+      positions[i * 3] = point.x + (Math.random() - 0.5) * 1.0;
+      positions[i * 3 + 1] = point.y + (Math.random() - 0.5) * 1.0;
+      positions[i * 3 + 2] = point.z + (Math.random() - 0.5) * 1.0;
     }
     return positions;
   },
@@ -203,7 +244,7 @@ const experienceScene: SceneState = {
     const colors = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const t = i / count;
-      const c = new Color().lerpColors(GREEN, CYAN, t);
+      const c = new Color().lerpColors(DIM_GREEN, CYAN, t * 0.55);
       writeColor(colors, i, c);
     }
     return colors;
@@ -211,7 +252,7 @@ const experienceScene: SceneState = {
   generateSizes(count) {
     const sizes = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      sizes[i] = 0.8 + Math.random() * 1.2;
+      sizes[i] = 0.7 + Math.random() * 0.9;
     }
     return sizes;
   },
@@ -226,7 +267,7 @@ const contactScene: SceneState = {
   generatePositions(count) {
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const radius = Math.random() * 3;
+      const radius = Math.random() * 2.4;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
@@ -245,7 +286,7 @@ const contactScene: SceneState = {
   generateSizes(count) {
     const sizes = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      sizes[i] = 0.5 + Math.random() * 1;
+      sizes[i] = 0.45 + Math.random() * 0.75;
     }
     return sizes;
   },
@@ -263,6 +304,49 @@ export const SCENES: SceneState[] = [
 function smootherstep(x: number): number {
   x = Math.max(0, Math.min(1, x));
   return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+export function getHeroSceneData(particleCount: number): {
+  positions: Float32Array;
+  colors: Float32Array;
+  sizes: Float32Array;
+  cameraOffset: [number, number, number];
+  fogDensity: number;
+} {
+  return getSceneSnapshot(SCENES[0], particleCount);
+}
+
+export function getCenterClusterSceneData(particleCount: number): {
+  positions: Float32Array;
+  colors: Float32Array;
+  sizes: Float32Array;
+  cameraOffset: [number, number, number];
+  fogDensity: number;
+} {
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const sizes = new Float32Array(particleCount);
+
+  for (let i = 0; i < particleCount; i++) {
+    const radius = Math.random() * 1.8;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+
+    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+    positions[i * 3 + 2] = radius * Math.cos(phi);
+
+    writeColor(colors, i, Math.random() < 0.85 ? GREEN : CYAN);
+    sizes[i] = 0.7 + Math.random() * 1.4;
+  }
+
+  return {
+    positions,
+    colors,
+    sizes,
+    cameraOffset: [0, 0, 0],
+    fogDensity: 0.018,
+  };
 }
 
 export function getSceneAtProgress(
@@ -300,23 +384,22 @@ export function getSceneAtProgress(
     );
   }
 
-  const currentPositions = current.generatePositions(particleCount);
-  const currentColors = current.generateColors(particleCount);
-  const currentSizes = current.generateSizes(particleCount);
+  const currentSnapshot = getSceneSnapshot(current, particleCount);
 
   if (blend <= 0) {
-    return {
-      positions: currentPositions,
-      colors: currentColors,
-      sizes: currentSizes,
-      cameraOffset: current.cameraOffset,
-      fogDensity: current.fogDensity,
-    };
+    return currentSnapshot;
   }
 
-  const nextPositions = next.generatePositions(particleCount);
-  const nextColors = next.generateColors(particleCount);
-  const nextSizes = next.generateSizes(particleCount);
+  const nextSnapshot = getSceneSnapshot(next, particleCount);
+  const quantizedBlend = Math.round(blend * 40) / 40;
+  const blendCacheKey = transitionKey(
+    current.name,
+    next.name,
+    particleCount,
+    quantizedBlend
+  );
+  const cachedTransition = transitionSnapshotCache.get(blendCacheKey);
+  if (cachedTransition) return cachedTransition;
 
   // Lerp everything
   const positions = new Float32Array(particleCount * 3);
@@ -325,25 +408,49 @@ export function getSceneAtProgress(
 
   for (let i = 0; i < particleCount * 3; i++) {
     positions[i] =
-      currentPositions[i] + (nextPositions[i] - currentPositions[i]) * blend;
+      currentSnapshot.positions[i] +
+      (nextSnapshot.positions[i] - currentSnapshot.positions[i]) * quantizedBlend;
     colors[i] =
-      currentColors[i] + (nextColors[i] - currentColors[i]) * blend;
+      currentSnapshot.colors[i] +
+      (nextSnapshot.colors[i] - currentSnapshot.colors[i]) * quantizedBlend;
   }
   for (let i = 0; i < particleCount; i++) {
-    sizes[i] = currentSizes[i] + (nextSizes[i] - currentSizes[i]) * blend;
+    sizes[i] =
+      currentSnapshot.sizes[i] +
+      (nextSnapshot.sizes[i] - currentSnapshot.sizes[i]) * quantizedBlend;
   }
 
   const cameraOffset: [number, number, number] = [
     current.cameraOffset[0] +
-      (next.cameraOffset[0] - current.cameraOffset[0]) * blend,
+      (next.cameraOffset[0] - current.cameraOffset[0]) * quantizedBlend,
     current.cameraOffset[1] +
-      (next.cameraOffset[1] - current.cameraOffset[1]) * blend,
+      (next.cameraOffset[1] - current.cameraOffset[1]) * quantizedBlend,
     current.cameraOffset[2] +
-      (next.cameraOffset[2] - current.cameraOffset[2]) * blend,
+      (next.cameraOffset[2] - current.cameraOffset[2]) * quantizedBlend,
   ];
 
   const fogDensity =
-    current.fogDensity + (next.fogDensity - current.fogDensity) * blend;
+    current.fogDensity + (next.fogDensity - current.fogDensity) * quantizedBlend;
 
-  return { positions, colors, sizes, cameraOffset, fogDensity };
+  const transitionSnapshot: SceneSnapshot = {
+    positions,
+    colors,
+    sizes,
+    cameraOffset,
+    fogDensity,
+  };
+
+  transitionSnapshotCache.set(blendCacheKey, transitionSnapshot);
+
+  return transitionSnapshot;
+}
+
+export function getSceneNameAtProgress(progress: number): string {
+  const clamped = Math.max(0, Math.min(1, progress));
+  for (let i = SCENES.length - 1; i >= 0; i--) {
+    if (clamped >= SCENES[i].startProgress) {
+      return SCENES[i].name;
+    }
+  }
+  return SCENES[0].name;
 }

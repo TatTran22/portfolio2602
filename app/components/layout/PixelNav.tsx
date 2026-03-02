@@ -86,9 +86,9 @@ export function PixelNav() {
               </button>
             </li>
           ))}
-          <li>
+          {/* <li>
             <LanguageSwitcher />
-          </li>
+          </li> */}
         </ul>
 
         {/* Mobile hamburger */}
@@ -134,9 +134,9 @@ export function PixelNav() {
                 </button>
               </li>
             ))}
-            <li className="pt-2 border-t border-border-dim">
+            {/* <li className="pt-2 border-t border-border-dim">
               <LanguageSwitcher />
-            </li>
+            </li> */}
           </ul>
         </div>
       )}
