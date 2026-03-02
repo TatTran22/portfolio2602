@@ -27,17 +27,17 @@ export function LanguageSwitcher() {
 
   return (
     <nav aria-label={intl.formatMessage({ id: "language.switcher.label" })}>
-      <ul className="flex gap-2">
+      <ul className="flex gap-1">
         {SUPPORTED_LOCALES.map((locale) => (
           <li key={locale}>
             <Link
               to={getLocalizedPath(locale)}
               aria-current={locale === currentLocale ? "page" : undefined}
-              className={
+              className={`font-display text-pixel-xs px-2 py-1 transition-all duration-200 ${
                 locale === currentLocale
-                  ? "font-bold"
-                  : "opacity-70 hover:opacity-100"
-              }
+                  ? "neon-text-green"
+                  : "text-text-dim hover:text-text-muted"
+              }`}
             >
               {LOCALE_LABELS[locale]}
             </Link>

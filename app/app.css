@@ -1,15 +1,295 @@
 @import "tailwindcss";
 
+/* ============================================
+   PORTFOLIO DESIGN SYSTEM — Tailwind v4 Theme
+   8-bit / Pixel Art Aesthetic
+   ============================================ */
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* --- Color Tokens --- */
+  --color-neon-green: #00E699;
+  --color-neon-cyan: #00D4FF;
+  --color-neon-magenta: #FF00FF;
+  --color-pixel-yellow: #FFE600;
+  --color-error-red: #FF4444;
+
+  --color-bg-void: #0A0A0A;
+  --color-bg-dark: #111111;
+  --color-bg-surface: #1A1A1A;
+  --color-bg-elevated: #222222;
+
+  --color-text-primary: #E0E0E0;
+  --color-text-muted: #888888;
+  --color-text-dim: #555555;
+
+  --color-border-dim: #333333;
+  --color-border-active: #00E699;
+
+  /* --- Font Families --- */
+  --font-display: "Press Start 2P", monospace;
+  --font-body: "VT323", monospace;
+  --font-code: "Fira Code", monospace;
+
+  /* --- Font Sizes (Pixel Display) --- */
+  --text-pixel-xs: 0.5rem;
+  --text-pixel-sm: 0.625rem;
+  --text-pixel-base: 0.75rem;
+  --text-pixel-lg: 1rem;
+  --text-pixel-xl: 1.25rem;
+  --text-pixel-2xl: 1.5rem;
+  --text-pixel-3xl: 2rem;
+  --text-pixel-4xl: 2.5rem;
+  --text-pixel-hero: clamp(1.5rem, 5vw, 3rem);
+
+  /* --- Font Sizes (VT323 Body) --- */
+  --text-vt-sm: 1rem;
+  --text-vt-base: 1.25rem;
+  --text-vt-lg: 1.5rem;
+  --text-vt-xl: 2rem;
+  --text-vt-2xl: 2.5rem;
+
+  /* --- Glow Shadows --- */
+  --glow-green-sm: 0 0 4px #00E699, 0 0 8px rgba(0, 230, 153, 0.4);
+  --glow-green-md: 0 0 8px #00E699, 0 0 16px rgba(0, 230, 153, 0.4), 0 0 32px rgba(0, 230, 153, 0.2);
+  --glow-green-lg: 0 0 12px #00E699, 0 0 24px rgba(0, 230, 153, 0.5), 0 0 48px rgba(0, 230, 153, 0.3);
+  --glow-cyan-sm: 0 0 4px #00D4FF, 0 0 8px rgba(0, 212, 255, 0.4);
+  --glow-cyan-md: 0 0 8px #00D4FF, 0 0 16px rgba(0, 212, 255, 0.4), 0 0 32px rgba(0, 212, 255, 0.2);
+  --glow-magenta-sm: 0 0 4px #FF00FF, 0 0 8px rgba(255, 0, 255, 0.4);
+}
+
+/* --- Base Styles --- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 64px;
 }
 
 html,
 body {
-  @apply bg-white dark:bg-gray-950;
+  background-color: var(--color-bg-void);
+  color: var(--color-text-primary);
+  color-scheme: dark;
+}
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
+/* --- Focus Styles --- */
+*:focus-visible {
+  outline: 2px solid var(--color-neon-green);
+  outline-offset: 4px;
+  border-radius: 0;
+}
+
+/* --- Selection --- */
+::selection {
+  background-color: rgba(0, 230, 153, 0.3);
+  color: var(--color-text-primary);
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+@layer utilities {
+  /* --- Neon Text --- */
+  .neon-text-green {
+    color: var(--color-neon-green);
+    text-shadow: var(--glow-green-sm);
+  }
+  .neon-text-green-bright {
+    color: var(--color-neon-green);
+    text-shadow: var(--glow-green-md);
+  }
+  .neon-text-cyan {
+    color: var(--color-neon-cyan);
+    text-shadow: var(--glow-cyan-sm);
+  }
+  .neon-text-magenta {
+    color: var(--color-neon-magenta);
+    text-shadow: var(--glow-magenta-sm);
+  }
+
+  /* --- Neon Borders --- */
+  .neon-border-green {
+    border: 2px solid var(--color-neon-green);
+    box-shadow: var(--glow-green-sm);
+  }
+  .neon-border-cyan {
+    border: 2px solid var(--color-neon-cyan);
+    box-shadow: var(--glow-cyan-sm);
+  }
+
+  /* --- Pixel Border --- */
+  .pixel-border {
+    border: 2px solid var(--color-neon-green);
+    box-shadow: 4px 4px 0 var(--color-neon-green);
+  }
+  .pixel-border-cyan {
+    border: 2px solid var(--color-neon-cyan);
+    box-shadow: 4px 4px 0 var(--color-neon-cyan);
+  }
+
+  /* --- Text Presets --- */
+  .text-hero-display {
+    font-family: var(--font-display);
+    font-size: var(--text-pixel-hero);
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+  }
+  .text-section-title {
+    font-family: var(--font-display);
+    font-size: var(--text-pixel-lg);
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+  }
+  .text-terminal {
+    font-family: var(--font-body);
+    font-size: var(--text-vt-lg);
+    line-height: 1.4;
+  }
+  .text-body-retro {
+    font-family: var(--font-body);
+    font-size: var(--text-vt-base);
+    line-height: 1.5;
+  }
+  .text-pixel-label {
+    font-family: var(--font-display);
+    font-size: var(--text-pixel-xs);
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .text-code-block {
+    font-family: var(--font-code);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  /* --- Typing Cursor --- */
+  .typing-cursor::after {
+    content: "▊";
+    animation: blink 1s step-end infinite;
+    color: var(--color-neon-green);
+    margin-left: 2px;
+  }
+
+  /* --- Pixel Divider --- */
+  .pixel-divider {
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-neon-green) 0px,
+      var(--color-neon-green) 8px,
+      transparent 8px,
+      transparent 16px
+    );
+  }
+  .pixel-divider-dim {
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-border-dim) 0px,
+      var(--color-border-dim) 8px,
+      transparent 8px,
+      transparent 16px
+    );
+  }
+
+  /* --- Scanline Overlay --- */
+  .scanlines::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 2px,
+      rgba(0, 0, 0, 0.03) 4px
+    );
+  }
+
+  /* --- Scroll Reveal --- */
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+  .scroll-reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   KEYFRAME ANIMATIONS
+   ============================================ */
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes neon-pulse-green {
+  0%, 100% {
+    text-shadow: 0 0 4px #00E699, 0 0 8px rgba(0, 230, 153, 0.4);
+  }
+  50% {
+    text-shadow: 0 0 12px #00E699, 0 0 24px rgba(0, 230, 153, 0.5), 0 0 48px rgba(0, 230, 153, 0.3);
+  }
+}
+
+@keyframes neon-pulse-cyan {
+  0%, 100% {
+    text-shadow: 0 0 4px #00D4FF, 0 0 8px rgba(0, 212, 255, 0.4);
+  }
+  50% {
+    text-shadow: 0 0 12px #00D4FF, 0 0 24px rgba(0, 212, 255, 0.5), 0 0 48px rgba(0, 212, 255, 0.3);
+  }
+}
+
+@keyframes neon-border-pulse {
+  0%, 100% {
+    box-shadow: 0 0 4px #00E699, 0 0 8px rgba(0, 230, 153, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 8px #00E699, 0 0 16px rgba(0, 230, 153, 0.4), 0 0 32px rgba(0, 230, 153, 0.2);
+  }
+}
+
+@keyframes glitch-1 {
+  0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+  20% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 2px); }
+  40% { clip-path: inset(40% 0 20% 0); transform: translate(2px, -1px); }
+  60% { clip-path: inset(60% 0 10% 0); transform: translate(-1px, 1px); }
+  80% { clip-path: inset(10% 0 80% 0); transform: translate(1px, -2px); }
+}
+
+@keyframes glitch-2 {
+  0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+  20% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -2px); }
+  40% { clip-path: inset(10% 0 70% 0); transform: translate(-2px, 1px); }
+  60% { clip-path: inset(30% 0 40% 0); transform: translate(1px, -1px); }
+  80% { clip-path: inset(70% 0 5% 0); transform: translate(-1px, 2px); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes scroll-indicator {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.5; transform: translateY(8px); }
 }

@@ -4,6 +4,7 @@ import { IntlProvider } from "react-intl";
 import type { Route } from "./+types/locale-layout";
 import { resolveLocale, DEFAULT_LOCALE } from "~/i18n/config";
 import { loadMessages } from "~/i18n/load-messages.server";
+import { PixelNav } from "~/components/layout/PixelNav";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const locale = resolveLocale(params.lang);
@@ -26,8 +27,17 @@ export default function LocaleLayout({ loaderData }: Route.ComponentProps) {
   const { locale, messages } = loaderData;
 
   return (
-    <IntlProvider locale={locale} messages={messages} defaultLocale={DEFAULT_LOCALE}>
-      <Outlet />
+    <IntlProvider
+      locale={locale}
+      messages={messages}
+      defaultLocale={DEFAULT_LOCALE}
+    >
+      <div className="relative z-1">
+        <PixelNav />
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          <Outlet />
+        </main>
+      </div>
     </IntlProvider>
   );
 }
