@@ -43,7 +43,7 @@ export function Hero() {
         </h1>
 
         {/* Typing roles */}
-        <div className='h-12 md:h-16 flex items-center justify-center mb-10'>
+        <div className='h-12 md:h-16 flex items-center justify-center mb-10 w-full'>
           <p className='font-body text-vt-xl md:text-vt-2xl text-neon-cyan'>
             <span>{displayText}</span>
             <span className='typing-cursor' />
@@ -51,10 +51,11 @@ export function Hero() {
         </div>
 
         {/* CTAs */}
-        <div className='flex flex-col sm:flex-row gap-4 justify-center'>
+        <div className='flex flex-col sm:flex-row gap-4 justify-center items-center'>
           <PixelButton
             variant='primary'
             size='lg'
+            className='w-fit'
             onClick={() => scrollTo('about')}
           >
             {intl.formatMessage({ id: 'hero.cta.about' })}
@@ -62,6 +63,7 @@ export function Hero() {
           <PixelButton
             variant='secondary'
             size='lg'
+            className='w-fit'
             onClick={() => scrollTo('contact')}
           >
             {intl.formatMessage({ id: 'hero.cta.contact' })}

@@ -9,15 +9,43 @@ import { Projects } from "~/components/sections/Projects";
 import { Experience } from "~/components/sections/Experience";
 import { Contact } from "~/components/sections/Contact";
 import { PixelDivider } from "~/components/ui/PixelDivider";
+import { getLocalizedSeoText } from "~/lib/seo";
 
-export function meta({}: Route.MetaArgs) {
+export function meta({ matches }: Route.MetaArgs) {
+  const localeMatch = matches.find(
+    (m) => m?.data && typeof m.data === "object" && "locale" in m.data
+  );
+  const locale =
+    localeMatch?.data &&
+    typeof localeMatch.data === "object" &&
+    "locale" in localeMatch.data
+      ? (localeMatch.data as { locale: "en" | "vi" }).locale
+      : "en";
+
+  const messagesMatch = matches.find(
+    (m) => m?.data && typeof m.data === "object" && "messages" in m.data
+  );
+  const messages =
+    messagesMatch?.data &&
+    typeof messagesMatch.data === "object" &&
+    "messages" in messagesMatch.data
+      ? (messagesMatch.data as { messages: Record<string, unknown> }).messages
+      : undefined;
+
+  const seoText = getLocalizedSeoText(locale, messages);
+  const keywords =
+    locale === "vi"
+      ? "Tran Tat, Trần Tất, portfolio lập trình viên, Shopify developer, Shopify app developer, Laravel developer, Go developer, full-stack e-commerce"
+      : "Tat Tran, full-stack developer portfolio, Shopify developer, Shopify app developer, Laravel developer, Go developer, e-commerce developer";
+
   return [
-    { title: "Tat Tran - Full-Stack E-Commerce Developer" },
+    { title: seoText.title },
     {
       name: "description",
-      content:
-        "Full-Stack E-Commerce Developer | Shopify Apps & Functions | Laravel & Go Backend Architect",
+      content: seoText.description,
     },
+    { name: "keywords", content: keywords },
+    { name: "publisher", content: "Tat Tran" },
   ];
 }
 

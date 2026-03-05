@@ -5,12 +5,26 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
   useMatches,
 } from "react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { Route } from "./+types/root";
 import { DEFAULT_LOCALE } from "~/i18n/config";
+import {
+  SITE_EMAIL,
+  SITE_NAME,
+  SITE_TAGLINE_EN,
+  SITE_TAGLINE_VI,
+  SITE_HANDLE,
+  SOCIAL_IMAGE_PATH,
+  getHreflangLinks,
+  getLocalizedSeoText,
+  localizedPath,
+  splitLocaleFromPath,
+  toAbsoluteUrl,
+} from "~/lib/seo";
 import "./app.css";
 
 const ThreeBackground = lazy(
@@ -46,10 +60,20 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+export async function loader({ request }: Route.LoaderArgs) {
+  const url = new URL(request.url);
+  return { origin: url.origin };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  const matches = useMatches();
+
   let lang: string = DEFAULT_LOCALE;
+  let messages: Record<string, unknown> | undefined;
+  let origin = "";
+
   try {
-    const matches = useMatches();
     const localeMatch = matches.find(
       (m) => m.data && typeof m.data === "object" && "locale" in m.data
     );
@@ -60,16 +84,126 @@ export function Layout({ children }: { children: React.ReactNode }) {
     ) {
       lang = (localeMatch.data as { locale: string }).locale;
     }
+
+    const messagesMatch = matches.find(
+      (m) => m.data && typeof m.data === "object" && "messages" in m.data
+    );
+    if (
+      messagesMatch?.data &&
+      typeof messagesMatch.data === "object" &&
+      "messages" in messagesMatch.data
+    ) {
+      messages = (messagesMatch.data as { messages: Record<string, unknown> })
+        .messages;
+    }
+
+    const rootMatch = matches.find((m) => m.id === "root");
+    if (
+      rootMatch?.data &&
+      typeof rootMatch.data === "object" &&
+      "origin" in rootMatch.data
+    ) {
+      origin = (rootMatch.data as { origin: string }).origin;
+    }
   } catch {
     // useMatches may not be available during error boundaries
   }
+
+  const safeOrigin =
+    origin ||
+    (typeof window !== "undefined" ? window.location.origin : "https://example.com");
+
+  const { locale, contentPath } = splitLocaleFromPath(location.pathname);
+  const canonicalPath = localizedPath(locale, contentPath);
+  const canonicalUrl = toAbsoluteUrl(safeOrigin, canonicalPath);
+  const socialImageUrl = toAbsoluteUrl(safeOrigin, SOCIAL_IMAGE_PATH);
+  const hreflangs = getHreflangLinks(safeOrigin, contentPath);
+  const seoText = getLocalizedSeoText(locale, messages);
+  const ogLocale = locale === "vi" ? "vi_VN" : "en_US";
+  const ogLocaleAlternates = locale === "vi" ? ["en_US"] : ["vi_VN"];
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${safeOrigin}/#person`,
+        name: SITE_NAME,
+        url: canonicalUrl,
+        email: SITE_EMAIL,
+        jobTitle: locale === "vi" ? "Lập trình viên Full-Stack E-Commerce" : "Full-Stack E-Commerce Developer",
+        sameAs: [`https://github.com/${SITE_HANDLE}`],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${safeOrigin}/#website`,
+        url: safeOrigin,
+        name: seoText.title,
+        description: seoText.description,
+        inLanguage: locale,
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: seoText.title,
+        description: seoText.description,
+        isPartOf: { "@id": `${safeOrigin}/#website` },
+        about: { "@id": `${safeOrigin}/#person` },
+        inLanguage: locale,
+      },
+    ],
+  };
+
+  const fallbackDescription = locale === "vi" ? SITE_TAGLINE_VI : SITE_TAGLINE_EN;
 
   return (
     <html lang={lang}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="robots"
+          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        />
+        <meta name="author" content={SITE_NAME} />
+        <meta name="creator" content={SITE_NAME} />
+        <meta name="theme-color" content="#05080f" />
+        <link rel="canonical" href={canonicalUrl} />
+        {hreflangs.map((item) => (
+          <link
+            key={item.hrefLang}
+            rel="alternate"
+            hrefLang={item.hrefLang}
+            href={item.href}
+          />
+        ))}
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={`${SITE_NAME} Portfolio`} />
+        <meta property="og:title" content={seoText.title} />
+        <meta
+          property="og:description"
+          content={seoText.description || fallbackDescription}
+        />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content={socialImageUrl} />
+        <meta property="og:locale" content={ogLocale} />
+        {ogLocaleAlternates.map((value) => (
+          <meta key={value} property="og:locale:alternate" content={value} />
+        ))}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={seoText.title} />
+        <meta
+          name="twitter:description"
+          content={seoText.description || fallbackDescription}
+        />
+        <meta name="twitter:image" content={socialImageUrl} />
+        <meta name="twitter:creator" content={`@${SITE_HANDLE}`} />
         <Meta />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <Links />
       </head>
       <body className="bg-bg-void text-text-primary scanlines">
