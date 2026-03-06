@@ -7,11 +7,11 @@ import {
   ScrollRestoration,
   useLocation,
   useMatches,
-} from "react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+} from 'react-router';
+import { lazy, Suspense, useEffect, useState } from 'react';
 
-import type { Route } from "./+types/root";
-import { DEFAULT_LOCALE } from "~/i18n/config";
+import type { Route } from './+types/root';
+import { DEFAULT_LOCALE } from '~/i18n/config';
 import {
   SITE_EMAIL,
   SITE_NAME,
@@ -24,11 +24,11 @@ import {
   localizedPath,
   splitLocaleFromPath,
   toAbsoluteUrl,
-} from "~/lib/seo";
-import "./app.css";
+} from '~/lib/seo';
+import './app.css';
 
 const ThreeBackground = lazy(
-  () => import("~/components/ThreeBackground.client")
+  () => import('~/components/ThreeBackground.client'),
 );
 
 function ClientThreeBackground() {
@@ -48,15 +48,15 @@ function ClientThreeBackground() {
 }
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
+    rel: 'preconnect',
+    href: 'https://fonts.gstatic.com',
+    crossOrigin: 'anonymous',
   },
   {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Fira+Code:wght@400;500;600&display=swap",
+    rel: 'stylesheet',
+    href: 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Fira+Code:wght@400;500;600&display=swap',
   },
 ];
 
@@ -71,39 +71,46 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   let lang: string = DEFAULT_LOCALE;
   let messages: Record<string, unknown> | undefined;
-  let origin = "";
+  let origin = '';
 
   try {
     const localeMatch = matches.find(
-      (m) => m.data && typeof m.data === "object" && "locale" in m.data
+      (m) =>
+        m.loaderData &&
+        typeof m.loaderData === 'object' &&
+        'locale' in m.loaderData,
     );
     if (
-      localeMatch?.data &&
-      typeof localeMatch.data === "object" &&
-      "locale" in localeMatch.data
+      localeMatch?.loaderData &&
+      typeof localeMatch.loaderData === 'object' &&
+      'locale' in localeMatch.loaderData
     ) {
-      lang = (localeMatch.data as { locale: string }).locale;
+      lang = (localeMatch.loaderData as { locale: string }).locale;
     }
 
     const messagesMatch = matches.find(
-      (m) => m.data && typeof m.data === "object" && "messages" in m.data
+      (m) =>
+        m.loaderData &&
+        typeof m.loaderData === 'object' &&
+        'messages' in m.loaderData,
     );
     if (
-      messagesMatch?.data &&
-      typeof messagesMatch.data === "object" &&
-      "messages" in messagesMatch.data
+      messagesMatch?.loaderData &&
+      typeof messagesMatch.loaderData === 'object' &&
+      'messages' in messagesMatch.loaderData
     ) {
-      messages = (messagesMatch.data as { messages: Record<string, unknown> })
-        .messages;
+      messages = (
+        messagesMatch.loaderData as { messages: Record<string, unknown> }
+      ).messages;
     }
 
-    const rootMatch = matches.find((m) => m.id === "root");
+    const rootMatch = matches.find((m) => m.id === 'root');
     if (
-      rootMatch?.data &&
-      typeof rootMatch.data === "object" &&
-      "origin" in rootMatch.data
+      rootMatch?.loaderData &&
+      typeof rootMatch.loaderData === 'object' &&
+      'origin' in rootMatch.loaderData
     ) {
-      origin = (rootMatch.data as { origin: string }).origin;
+      origin = (rootMatch.loaderData as { origin: string }).origin;
     }
   } catch {
     // useMatches may not be available during error boundaries
@@ -111,7 +118,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const safeOrigin =
     origin ||
-    (typeof window !== "undefined" ? window.location.origin : "https://example.com");
+    (typeof window !== 'undefined'
+      ? window.location.origin
+      : 'https://tattran.com');
 
   const { locale, contentPath } = splitLocaleFromPath(location.pathname);
   const canonicalPath = localizedPath(locale, contentPath);
@@ -119,97 +128,117 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const socialImageUrl = toAbsoluteUrl(safeOrigin, SOCIAL_IMAGE_PATH);
   const hreflangs = getHreflangLinks(safeOrigin, contentPath);
   const seoText = getLocalizedSeoText(locale, messages);
-  const ogLocale = locale === "vi" ? "vi_VN" : "en_US";
-  const ogLocaleAlternates = locale === "vi" ? ["en_US"] : ["vi_VN"];
+  const ogLocale = locale === 'vi' ? 'vi_VN' : 'en_US';
+  const ogLocaleAlternates = locale === 'vi' ? ['en_US'] : ['vi_VN'];
+
+  const seoKeywords =
+    typeof messages?.['seo.keywords'] === 'string'
+      ? String(messages['seo.keywords'])
+      : 'Shopify Apps, Shopify Functions, Shopify Flow, Laravel, Golang, MySQL Performance Tuning, Database Optimization, React, TypeScript, Full-Stack E-Commerce Developer';
 
   const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
+    '@context': 'https://schema.org',
+    '@graph': [
       {
-        "@type": "Person",
-        "@id": `${safeOrigin}/#person`,
+        '@type': 'Person',
+        '@id': `${safeOrigin}/#person`,
         name: SITE_NAME,
         url: canonicalUrl,
         email: SITE_EMAIL,
-        jobTitle: locale === "vi" ? "Lập trình viên Full-Stack E-Commerce" : "Full-Stack E-Commerce Developer",
+        jobTitle:
+          locale === 'vi'
+            ? 'Lập trình viên Full-Stack E-Commerce'
+            : 'Full-Stack E-Commerce Developer',
         sameAs: [`https://github.com/${SITE_HANDLE}`],
+        knowsAbout: [
+          'Shopify App Development',
+          'Shopify Functions',
+          'Shopify Flow',
+          'Laravel',
+          'Golang',
+          'MySQL Tuning',
+          'React',
+          'TypeScript',
+        ],
       },
       {
-        "@type": "WebSite",
-        "@id": `${safeOrigin}/#website`,
+        '@type': 'WebSite',
+        '@id': `${safeOrigin}/#website`,
         url: safeOrigin,
         name: seoText.title,
         description: seoText.description,
         inLanguage: locale,
       },
       {
-        "@type": "WebPage",
-        "@id": `${canonicalUrl}#webpage`,
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
         name: seoText.title,
         description: seoText.description,
-        isPartOf: { "@id": `${safeOrigin}/#website` },
-        about: { "@id": `${safeOrigin}/#person` },
+        isPartOf: { '@id': `${safeOrigin}/#website` },
+        about: { '@id': `${safeOrigin}/#person` },
         inLanguage: locale,
       },
     ],
   };
 
-  const fallbackDescription = locale === "vi" ? SITE_TAGLINE_VI : SITE_TAGLINE_EN;
+  const fallbackDescription =
+    locale === 'vi' ? SITE_TAGLINE_VI : SITE_TAGLINE_EN;
 
   return (
     <html lang={lang}>
       <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta charSet='utf-8' />
+        <meta name='viewport' content='width=device-width, initial-scale=1' />
         <meta
-          name="robots"
-          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+          name='robots'
+          content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
         />
-        <meta name="author" content={SITE_NAME} />
-        <meta name="creator" content={SITE_NAME} />
-        <meta name="theme-color" content="#05080f" />
-        <link rel="canonical" href={canonicalUrl} />
+        <meta name='author' content={SITE_NAME} />
+        <meta name='creator' content={SITE_NAME} />
+        <meta name='theme-color' content='#05080f' />
+        <link rel='canonical' href={canonicalUrl} />
         {hreflangs.map((item) => (
           <link
             key={item.hrefLang}
-            rel="alternate"
+            rel='alternate'
             hrefLang={item.hrefLang}
             href={item.href}
           />
         ))}
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={`${SITE_NAME} Portfolio`} />
-        <meta property="og:title" content={seoText.title} />
+        {seoKeywords && <meta name='keywords' content={seoKeywords} />}
+        <meta property='og:type' content='website' />
+        <meta property='og:site_name' content={`${SITE_NAME} Portfolio`} />
+        <meta property='og:title' content={seoText.title} />
         <meta
-          property="og:description"
+          property='og:description'
           content={seoText.description || fallbackDescription}
         />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={socialImageUrl} />
-        <meta property="og:locale" content={ogLocale} />
+        <meta property='og:url' content={canonicalUrl} />
+        <meta property='og:image' content={socialImageUrl} />
+        <meta property='og:locale' content={ogLocale} />
         {ogLocaleAlternates.map((value) => (
-          <meta key={value} property="og:locale:alternate" content={value} />
+          <meta key={value} property='og:locale:alternate' content={value} />
         ))}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seoText.title} />
+        <meta name='twitter:card' content='summary_large_image' />
+        <meta name='twitter:title' content={seoText.title} />
         <meta
-          name="twitter:description"
+          name='twitter:description'
           content={seoText.description || fallbackDescription}
         />
-        <meta name="twitter:image" content={socialImageUrl} />
-        <meta name="twitter:creator" content={`@${SITE_HANDLE}`} />
+        <meta name='twitter:image' content={socialImageUrl} />
+        <meta name='twitter:creator' content={`@${SITE_HANDLE}`} />
         <Meta />
         <script
-          type="application/ld+json"
+          type='application/ld+json'
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <Links />
       </head>
-      <body className="bg-bg-void text-text-primary scanlines">
+      <body className='bg-bg-void text-text-primary scanlines'>
         <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:bg-bg-void focus:px-4 focus:py-2 focus:font-display focus:text-neon-green focus:pixel-border"
+          href='#main-content'
+          className='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:bg-bg-void focus:px-4 focus:py-2 focus:font-display focus:text-neon-green focus:pixel-border'
         >
           SKIP TO CONTENT
         </a>
@@ -227,15 +256,15 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  let message = 'Oops!';
+  let details = 'An unexpected error occurred.';
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? '404' : 'Error';
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? 'The requested page could not be found.'
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
@@ -243,11 +272,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto font-body text-vt-base">
-      <h1 className="text-section-title neon-text-green mb-4">{message}</h1>
-      <p className="text-text-muted">{details}</p>
+    <main className='pt-16 p-4 container mx-auto font-body text-vt-base'>
+      <h1 className='text-section-title neon-text-green mb-4'>{message}</h1>
+      <p className='text-text-muted'>{details}</p>
       {stack && (
-        <pre className="w-full p-4 overflow-x-auto mt-4 bg-bg-surface pixel-border text-code-block text-neon-green">
+        <pre className='w-full p-4 overflow-x-auto mt-4 bg-bg-surface pixel-border text-code-block text-neon-green'>
           <code>{stack}</code>
         </pre>
       )}

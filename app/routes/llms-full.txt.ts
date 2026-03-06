@@ -1,4 +1,4 @@
-import type { LoaderFunctionArgs } from "react-router";
+import type { LoaderFunctionArgs } from 'react-router';
 
 import {
   SITE_EMAIL,
@@ -7,7 +7,7 @@ import {
   SITE_TAGLINE_EN,
   SITE_TAGLINE_VI,
   resolveSiteOrigin,
-} from "~/lib/seo";
+} from '~/lib/seo';
 
 export function loader({ request }: LoaderFunctionArgs) {
   const origin = resolveSiteOrigin(request);
@@ -20,8 +20,8 @@ Canonical: ${origin}/llms-full.txt
 
 ## Identity
 Name: ${SITE_NAME}
-Role (EN): Full-Stack E-Commerce Developer
-Role (VI): Lập trình viên Full-Stack E-Commerce
+Role (EN): Full-Stack E-Commerce Developer & Backend Architect
+Role (VI): Kỹ sư Phần mềm Full-Stack E-Commerce
 Tagline (EN): ${SITE_TAGLINE_EN}
 Tagline (VI): ${SITE_TAGLINE_VI}
 
@@ -29,20 +29,19 @@ Tagline (VI): ${SITE_TAGLINE_VI}
 - English (default): ${origin}/
 - Vietnamese: ${origin}/vi
 
-## Expertise
-- Shopify Apps (architecture, app UX, data model, app quality)
-- Shopify Functions (discounts, checkout validation, rule enforcement)
-- Backend engineering with Laravel and Go
-- API integrations (Shopify, Stripe, PayPal, Amazon SP)
-- Database design and MySQL performance tuning
-- Full-stack product delivery for e-commerce systems
+## Expertise & Architectural Mindset
+- **Shopify Apps**: End-to-end development, scalable app architecture, seamless UX, complex data modeling, and 'Built for Shopify' quality standards.
+- **Shopify Functions**: Mastery in Rust/Wasm/GraphQL for custom discounts, cart/checkout validation, and strict business rule enforcement at Shopify's deepest layers.
+- **Backend Engineering**: Designing robust, bypass-proof, and highly concurrent backend systems utilizing Laravel (PHP) and Go (Golang).
+- **API Integrations**: Deep experience orchestrating complex workflows across Shopify Admin/Storefront APIs, Stripe, PayPal, and Amazon Selling Partner API.
+- **Database Optimization**: Advanced MySQL performance tuning, indexing strategy redesign, high lock-wait resolution, and safe execution of large-scale data migrations.
 
-## Services
-- Build Shopify apps from concept to production
-- Implement and harden business rules at backend/function layers
-- Build custom discount and validation engines
-- Optimize query performance and database reliability
-- Build scalable admin/internal tools for operations
+## Core Services
+- Architect and construct production-ready Shopify public & custom apps.
+- Implement and harden critical business rules at backend/function layers to ensure bypass-proof operations.
+- Develop custom, high-performance discount and checkout validation engines.
+- Optimize query performance, resolve database bottlenecks, and ensure data reliability.
+- Build scalable, zero-downtime CI/CD pipelines (Docker) and internal operational tools.
 
 ## Selected Project Areas
 - Delivery date/time scheduling for checkout
@@ -65,8 +64,8 @@ GitHub: https://github.com/${SITE_HANDLE}
 
   return new Response(body, {
     headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
     },
   });
 }

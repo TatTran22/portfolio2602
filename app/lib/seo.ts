@@ -3,16 +3,16 @@ import {
   SUPPORTED_LOCALES,
   isValidLocale,
   type Locale,
-} from "~/i18n/config";
+} from '~/i18n/config';
 
-export const SITE_NAME = "Tat Tran";
-export const SITE_HANDLE = "tattran22";
-export const SITE_EMAIL = "tattran.dev@gmail.com";
+export const SITE_NAME = 'Tat Tran';
+export const SITE_HANDLE = 'tattran22';
+export const SITE_EMAIL = 'tattran.dev@gmail.com';
 export const SITE_TAGLINE_EN =
-  "Full-Stack E-Commerce Developer | Shopify Apps & Functions | Laravel & Go Backend Architect";
+  'Hire Tat Tran, a seasoned Full-Stack E-Commerce Developer specializing in Shopify Apps, custom Shopify Functions, Laravel, Go backend architecture, and MySQL performance tuning.';
 export const SITE_TAGLINE_VI =
-  "Lập trình viên Full-Stack E-Commerce | Shopify Apps & Functions | Kiến trúc sư Backend Laravel & Go";
-export const SOCIAL_IMAGE_PATH = "/og-image.svg";
+  'Trần Tất - Lập trình viên Full-Stack E-Commerce chuyên nghiệp với thế mạnh về phát triển Shopify Apps, Shopify Functions, kiến trúc backend Laravel/Go và tối ưu hóa hệ thống dữ liệu MySQL.';
+export const SOCIAL_IMAGE_PATH = '/og-image.png';
 
 type Messages = Record<string, unknown>;
 
@@ -22,9 +22,9 @@ export function resolveSiteOrigin(request: Request): string {
 }
 
 export function normalizePathname(pathname: string): string {
-  if (!pathname) return "/";
-  if (pathname === "/") return "/";
-  return pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  if (!pathname) return '/';
+  if (pathname === '/') return '/';
+  return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }
 
 export function splitLocaleFromPath(pathname: string): {
@@ -32,14 +32,14 @@ export function splitLocaleFromPath(pathname: string): {
   contentPath: string;
 } {
   const normalized = normalizePathname(pathname);
-  const segments = normalized.split("/").filter(Boolean);
+  const segments = normalized.split('/').filter(Boolean);
   const maybeLocale = segments[0];
 
   if (maybeLocale && isValidLocale(maybeLocale)) {
-    const rest = segments.slice(1).join("/");
+    const rest = segments.slice(1).join('/');
     return {
       locale: maybeLocale,
-      contentPath: rest ? `/${rest}` : "/",
+      contentPath: rest ? `/${rest}` : '/',
     };
   }
 
@@ -53,7 +53,7 @@ export function localizedPath(locale: Locale, contentPath: string): string {
     return normalized;
   }
 
-  if (normalized === "/") {
+  if (normalized === '/') {
     return `/${locale}`;
   }
 
@@ -72,7 +72,7 @@ export function getHreflangLinks(origin: string, contentPath: string) {
     }));
 
   links.push({
-    hrefLang: "x-default",
+    hrefLang: 'x-default',
     href: toAbsoluteUrl(origin, localizedPath(DEFAULT_LOCALE, contentPath)),
   });
 
@@ -81,18 +81,19 @@ export function getHreflangLinks(origin: string, contentPath: string) {
 
 export function getLocalizedSeoText(locale: Locale, messages?: Messages) {
   const messageTitle =
-    typeof messages?.["site.title"] === "string"
-      ? String(messages["site.title"])
+    typeof messages?.['site.title'] === 'string'
+      ? String(messages['site.title'])
       : null;
 
   const messageDescription =
-    typeof messages?.["site.description"] === "string"
-      ? String(messages["site.description"])
+    typeof messages?.['site.description'] === 'string'
+      ? String(messages['site.description'])
       : null;
 
   const fallbackTitle =
-    locale === "vi" ? "Trần Tất - Portfolio" : "Tat Tran - Portfolio";
-  const fallbackDescription = locale === "vi" ? SITE_TAGLINE_VI : SITE_TAGLINE_EN;
+    locale === 'vi' ? 'Trần Tất - Portfolio' : 'Tat Tran - Portfolio';
+  const fallbackDescription =
+    locale === 'vi' ? SITE_TAGLINE_VI : SITE_TAGLINE_EN;
 
   return {
     title: messageTitle ?? fallbackTitle,
