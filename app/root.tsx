@@ -149,7 +149,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
           locale === 'vi'
             ? 'Lập trình viên Full-Stack E-Commerce'
             : 'Full-Stack E-Commerce Developer',
-        sameAs: [`https://github.com/${SITE_HANDLE}`],
+        sameAs: [
+          `https://github.com/${SITE_HANDLE}`,
+          `https://www.linkedin.com/in/tat-tran-81a776116/`,
+          `https://www.facebook.com/tattran86/`,
+          'https://x.com/TatTran42',
+        ],
         knowsAbout: [
           'Shopify App Development',
           'Shopify Functions',
@@ -216,18 +221,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
         />
         <meta property='og:url' content={canonicalUrl} />
         <meta property='og:image' content={socialImageUrl} />
+        <meta property='og:image:width' content='1200' />
+        <meta property='og:image:height' content='630' />
+        <meta property='og:image:type' content='image/png' />
+        <meta
+          property='og:image:alt'
+          content='Tat Tran — Full-Stack E-Commerce Developer Portfolio'
+        />
         <meta property='og:locale' content={ogLocale} />
         {ogLocaleAlternates.map((value) => (
           <meta key={value} property='og:locale:alternate' content={value} />
         ))}
         <meta name='twitter:card' content='summary_large_image' />
+        <meta name='twitter:site' content='@TatTran42' />
         <meta name='twitter:title' content={seoText.title} />
         <meta
           name='twitter:description'
           content={seoText.description || fallbackDescription}
         />
         <meta name='twitter:image' content={socialImageUrl} />
-        <meta name='twitter:creator' content={`@${SITE_HANDLE}`} />
+        <meta name='twitter:creator' content='@TatTran42' />
         <Meta />
         <script
           type='application/ld+json'

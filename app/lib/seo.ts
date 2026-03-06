@@ -9,9 +9,9 @@ export const SITE_NAME = 'Tat Tran';
 export const SITE_HANDLE = 'tattran22';
 export const SITE_EMAIL = 'tattran.dev@gmail.com';
 export const SITE_TAGLINE_EN =
-  'Hire Tat Tran, a seasoned Full-Stack E-Commerce Developer specializing in Shopify Apps, custom Shopify Functions, Laravel, Go backend architecture, and MySQL performance tuning.';
+  'Hire Tat Tran — Full-Stack E-Commerce Developer specializing in Shopify Apps, Shopify Functions, Laravel & Go backend, and MySQL performance optimization.';
 export const SITE_TAGLINE_VI =
-  'Trần Tất - Lập trình viên Full-Stack E-Commerce chuyên nghiệp với thế mạnh về phát triển Shopify Apps, Shopify Functions, kiến trúc backend Laravel/Go và tối ưu hóa hệ thống dữ liệu MySQL.';
+  'Trần Tất — Lập trình viên Full-Stack E-Commerce chuyên Shopify Apps, Shopify Functions, backend Laravel/Go và tối ưu hóa MySQL hiệu năng cao.';
 export const SOCIAL_IMAGE_PATH = '/og-image.png';
 
 type Messages = Record<string, unknown>;

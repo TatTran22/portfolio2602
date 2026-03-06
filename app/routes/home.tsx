@@ -69,7 +69,9 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export async function loader({}: Route.LoaderArgs) {
-  return {};
+  const { loadMessages } = await import('~/i18n/load-messages.server');
+  const messages = loadMessages('en');
+  return { locale: 'en' as const, messages };
 }
 
 export default function Home({}: Route.ComponentProps) {

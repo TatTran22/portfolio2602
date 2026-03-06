@@ -14,6 +14,9 @@ export function loader({ request }: LoaderFunctionArgs) {
 
   const body = `# ${SITE_NAME} Portfolio
 
+Canonical: ${origin}/llms.txt
+Last-Updated: ${new Date().toISOString().split('T')[0]}
+
 > ${SITE_TAGLINE_EN}
 > ${SITE_TAGLINE_VI}
 
