@@ -48,6 +48,7 @@ function ClientThreeBackground() {
 }
 
 export const links: Route.LinksFunction = () => [
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
@@ -241,6 +242,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         />
         <meta name='twitter:image' content={socialImageUrl} />
         <meta name='twitter:creator' content='@TatTran42' />
+        <meta name='msvalidate.01' content='4FB402897E4149C94756880B4D6E2B08' />
         <Meta />
         <script
           type='application/ld+json'

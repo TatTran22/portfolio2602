@@ -1,7 +1,4 @@
 {
-  "enabledPlugins": {
-    "neon-plugin@neon": true
-  },
   "hooks": {
     "PreToolUse": [
       {
@@ -61,5 +58,9 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "neon-plugin@neon": true,
+    "cloudflare@cloudflare": true
   }
 }
