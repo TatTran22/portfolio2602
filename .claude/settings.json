@@ -1,5 +1,65 @@
 {
   "enabledPlugins": {
     "neon-plugin@neon": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | node -e \"process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).file_path||'')}catch{}})\"); if echo \"$FILE\" | grep -qE '(\\.env$|\\.env\\.)'; then echo 'Blocked: .env edits are restricted. Use wrangler secrets or edit .env.example instead.' >&2; exit 1; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | node -e \"process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).file_path||'')}catch{}})\"); if echo \"$FILE\" | grep -q 'pnpm-lock.yaml'; then echo 'Blocked: pnpm-lock.yaml is managed by pnpm. Run pnpm install instead.' >&2; exit 1; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | node -e \"process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).file_path||'')}catch{}})\"); if echo \"$FILE\" | grep -qE '/drizzle/[0-9]'; then echo 'Blocked: Migration files in drizzle/ are auto-generated. Edit database/schema.ts and run /db-migrate instead.' >&2; exit 1; fi"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | node -e \"process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).file_path||'')}catch{}})\"); if echo \"$FILE\" | grep -qE '\\.(ts|tsx)$'; then cd /Users/tattran/Projects/portfolio2602 && pnpm run typecheck 2>&1 | tail -10; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | node -e \"process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).file_path||'')}catch{}})\"); if echo \"$FILE\" | grep -q 'en.json'; then node -e \"const en=require('/Users/tattran/Projects/portfolio2602/app/i18n/messages/en.json');const vi=require('/Users/tattran/Projects/portfolio2602/app/i18n/messages/vi.json');const missing=Object.keys(en).filter(k=>!(k in vi));if(missing.length){console.log('[i18n] Missing keys in vi.json: '+missing.join(', '))}else{console.log('[i18n] en.json and vi.json are in sync')}\"; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | node -e \"process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d).file_path||'')}catch{}})\"); if echo \"$FILE\" | grep -q 'database/schema.ts'; then echo '[DB] Schema changed! Run /db-migrate to generate and apply migration.'; fi"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -13,7 +13,10 @@
       "mcp__lingo__get_i18n_library_docs",
       "Bash(pnpm add:*)",
       "Bash(pnpm run:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(cat:*)",
+      "Bash(git:*)",
+      "Bash(ls:*)"
     ]
   }
 }
