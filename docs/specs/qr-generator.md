@@ -1,6 +1,6 @@
 # Spec: QR Generator Tool
 
-**Status**: IN_PROGRESS
+**Status**: DONE
 **Created**: 2026-03-09
 **Issue**: _pending approval_
 **Complexity**: M
