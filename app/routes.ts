@@ -7,5 +7,6 @@ export default [
   route("llms-full.txt", "routes/llms-full.txt.ts"),
   route(":lang?", "routes/locale-layout.tsx", [
     index("routes/home.tsx"),
+    route("tools/qr-generator", "routes/tools.qr-generator.tsx"),
   ]),
 ] satisfies RouteConfig;

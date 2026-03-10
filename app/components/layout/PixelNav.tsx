@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router';
 import { useIntl } from 'react-intl';
 
 const NAV_SECTIONS = [
@@ -12,6 +13,7 @@ const NAV_SECTIONS = [
 
 export function PixelNav() {
   const intl = useIntl();
+  const location = useLocation();
   const [activeSection, setActiveSection] = useState('hero');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -46,6 +48,11 @@ export function PixelNav() {
     return () => observer.disconnect();
   }, []);
 
+  // Determine if we're on a vi locale path
+  const isViLocale = location.pathname.startsWith('/vi');
+  const toolsPath = isViLocale ? '/vi/tools/qr-generator' : '/tools/qr-generator';
+  const isOnToolsPage = location.pathname.includes('/tools/');
+
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -78,7 +85,7 @@ export function PixelNav() {
               <button
                 onClick={() => scrollTo(section.id)}
                 className={`font-display text-pixel-xs uppercase transition-all duration-200 cursor-pointer ${
-                  activeSection === section.id
+                  activeSection === section.id && !isOnToolsPage
                     ? 'neon-text-green'
                     : 'text-text-muted hover:text-text-primary'
                 }`}
@@ -87,6 +94,16 @@ export function PixelNav() {
               </button>
             </li>
           ))}
+          <li>
+            <Link
+              to={toolsPath}
+              className={`font-display text-pixel-xs uppercase transition-all duration-200 ${
+                isOnToolsPage ? 'neon-text-cyan' : 'text-text-muted hover:text-text-primary'
+              }`}
+            >
+              {intl.formatMessage({ id: 'nav.tools' })}
+            </Link>
+          </li>
         </ul>
 
         {/* Mobile hamburger */}
@@ -123,7 +140,7 @@ export function PixelNav() {
                 <button
                   onClick={() => scrollTo(section.id)}
                   className={`font-display text-pixel-xs uppercase cursor-pointer w-full text-left py-1 ${
-                    activeSection === section.id
+                    activeSection === section.id && !isOnToolsPage
                       ? 'neon-text-green'
                       : 'text-text-muted'
                   }`}
@@ -132,6 +149,17 @@ export function PixelNav() {
                 </button>
               </li>
             ))}
+            <li>
+              <Link
+                to={toolsPath}
+                onClick={() => setIsMenuOpen(false)}
+                className={`font-display text-pixel-xs uppercase w-full text-left py-1 block ${
+                  isOnToolsPage ? 'neon-text-cyan' : 'text-text-muted'
+                }`}
+              >
+                {intl.formatMessage({ id: 'nav.tools' })}
+              </Link>
+            </li>
           </ul>
         </div>
       )}
