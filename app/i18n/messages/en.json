@@ -165,5 +165,7 @@
   "tools.qr.options.ecLevel.Q": "Quartile (25%)",
   "tools.qr.options.ecLevel.H": "High (30%)",
   "tools.qr.preview.empty": "Enter data to generate QR code",
+  "tools.qr.preview.error": "Data too long for this error correction level. Try a lower EC level.",
+  "tools.qr.field.security.none": "No Password",
   "tools.qr.download": "DOWNLOAD PNG"
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { useIntl } from 'react-intl';
 import { PixelButton } from '~/components/ui/PixelButton';
@@ -12,6 +12,7 @@ interface QrPreviewProps {
 export function QrPreview({ data, options }: QrPreviewProps) {
   const intl = useIntl();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [renderError, setRenderError] = useState<string | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -22,6 +23,7 @@ export function QrPreview({ data, options }: QrPreviewProps) {
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
+      setRenderError(null);
       return;
     }
 
@@ -33,14 +35,16 @@ export function QrPreview({ data, options }: QrPreviewProps) {
         light: options.bgColor,
       },
       errorCorrectionLevel: options.ecLevel,
-    }).catch(() => {
-      // silently ignore render errors (e.g. data too long for EC level)
-    });
-  }, [data, options]);
+    })
+      .then(() => setRenderError(null))
+      .catch(() => {
+        setRenderError(intl.formatMessage({ id: 'tools.qr.preview.error' }));
+      });
+  }, [data, options, intl]);
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
-    if (!canvas || !data.trim()) return;
+    if (!canvas || !data.trim() || renderError) return;
     const link = document.createElement('a');
     link.download = 'qr-code.png';
     link.href = canvas.toDataURL('image/png');
@@ -48,6 +52,7 @@ export function QrPreview({ data, options }: QrPreviewProps) {
   };
 
   const isEmpty = !data.trim();
+  const canDownload = !isEmpty && !renderError;
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -59,17 +64,22 @@ export function QrPreview({ data, options }: QrPreviewProps) {
         ) : null}
         <canvas
           ref={canvasRef}
-          className={isEmpty ? 'hidden' : 'block'}
+          className={isEmpty || renderError ? 'hidden' : 'block'}
           style={{ imageRendering: 'pixelated' }}
         />
+        {renderError ? (
+          <p className="font-body text-vt-base text-error-red text-center px-4">
+            {renderError}
+          </p>
+        ) : null}
       </div>
 
       <PixelButton
         onClick={handleDownload}
-        disabled={isEmpty}
+        disabled={!canDownload}
         variant="primary"
         size="md"
-        className={isEmpty ? 'opacity-40 cursor-not-allowed' : ''}
+        className={!canDownload ? 'opacity-40 cursor-not-allowed' : ''}
       >
         {intl.formatMessage({ id: 'tools.qr.download' })}
       </PixelButton>

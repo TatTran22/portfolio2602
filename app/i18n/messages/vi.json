@@ -165,5 +165,7 @@
   "tools.qr.options.ecLevel.Q": "Cao (25%)",
   "tools.qr.options.ecLevel.H": "Rất cao (30%)",
   "tools.qr.preview.empty": "Nhập dữ liệu để tạo mã QR",
+  "tools.qr.preview.error": "Dữ liệu quá dài cho mức sửa lỗi này. Hãy thử mức EC thấp hơn.",
+  "tools.qr.field.security.none": "Không mật khẩu",
   "tools.qr.download": "TẢI PNG"
 }

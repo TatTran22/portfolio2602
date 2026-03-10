@@ -56,7 +56,7 @@ export function WiFiForm({ value, onChange }: WiFiFormProps) {
         >
           <option value="WPA">WPA/WPA2</option>
           <option value="WEP">WEP</option>
-          <option value="nopass">{intl.formatMessage({ id: 'tools.qr.field.security' })} — None</option>
+          <option value="nopass">{intl.formatMessage({ id: 'tools.qr.field.security.none' })}</option>
         </select>
       </div>
 
@@ -66,7 +66,7 @@ export function WiFiForm({ value, onChange }: WiFiFormProps) {
             {intl.formatMessage({ id: 'tools.qr.field.password' })}
           </label>
           <input
-            type="text"
+            type="password"
             value={value.password}
             onChange={(e) => onChange({ ...value, password: e.target.value })}
             className={inputClass}

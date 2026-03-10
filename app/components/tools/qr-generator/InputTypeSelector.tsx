@@ -17,11 +17,13 @@ const TABS: { id: InputType; labelId: string }[] = [
 export function InputTypeSelector({ value, onChange }: InputTypeSelectorProps) {
   const intl = useIntl();
   return (
-    <div className="flex border-2 border-border-dim overflow-hidden">
+    <div role="tablist" className="flex border-2 border-border-dim overflow-hidden">
       {TABS.map((tab) => (
         <button
           key={tab.id}
           type="button"
+          role="tab"
+          aria-selected={value === tab.id}
           onClick={() => onChange(tab.id)}
           className={`flex-1 px-3 py-2 font-display text-pixel-xs uppercase transition-colors duration-150 cursor-pointer ${
             value === tab.id
